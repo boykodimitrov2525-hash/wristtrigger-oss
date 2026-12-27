@@ -341,7 +341,7 @@ public final class ExposureControl: ObservableObject {
 
     // Older cameras omit individual status fields or return unsupported/busy.
     // Authentication and transport errors must still disable shooting.
-    private static func optionalReading<Value>(_ read: () async throws -> Value) async throws -> Value? {
+    private static func optionalReading<Value: Sendable>(_ read: () async throws -> Value) async throws -> Value? {
         do { return try await read() }
         catch CCAPIError.http(404, _), CCAPIError.http(503, _), CCAPIError.badResponse, is DecodingError {
             return nil
