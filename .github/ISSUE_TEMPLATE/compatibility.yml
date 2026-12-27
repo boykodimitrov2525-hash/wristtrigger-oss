@@ -1,6 +1,21 @@
 name: Camera compatibility
-description: Share a hardware test result, including partial support and failures.
+description: Report one real camera test, including a failed connection or partial result.
+title: "[Camera] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Put your camera model and tested feature in the title. One check is enough.
+        [Test guide](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/blob/main/Docs/Compatibility.md#report-a-camera-test) · [Simulator or build bug](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues/new?template=bug.yml)
+
+        Reports are public. Omit serial numbers, addresses, credentials, IDs and images. Use SECURITY.md for sensitive issues.
+  - type: input
+    id: version
+    attributes:
+      label: WristTrigger or TriggerKit version and date tested
+      placeholder: "Version or short commit, YYYY-MM-DD"
+    validations:
+      required: true
   - type: input
     id: hardware
     attributes:
@@ -11,25 +26,56 @@ body:
   - type: input
     id: software
     attributes:
-      label: Watch model, watchOS and WristTrigger version
-      description: For a TriggerKit integration, include the host OS and library version.
+      label: Host model and OS version
+      description: Include watch model and watchOS, or the device and OS running TriggerKit.
     validations:
       required: true
   - type: dropdown
     id: transport
     attributes:
       label: Transport tested
-      multiple: true
+      description: Use a separate report for another connection type.
       options:
         - Bluetooth LE
         - Camera Control API over HTTPS
         - Camera Control API over HTTP on an isolated network
     validations:
       required: true
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature tested
+      multiple: true
+      options:
+        - Pairing or reconnect
+        - Exposure readback or changes
+        - Autofocus
+        - Single shot or burst
+        - Timer or time-lapse
+        - Video controls
+        - Live view
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Observed outcome
+      options:
+        - Worked
+        - Partly worked
+        - Failed
+        - Could not confirm
+    validations:
+      required: true
   - type: textarea
     id: results
     attributes:
-      label: What worked, failed or remains untested?
-      description: For each feature tested, describe the camera settings and the result observed on the camera. Do not include login details, network addresses or private photos.
+      label: What did the device and camera each show?
+      description: Include camera mode, steps and actual observations. Leave untested features out.
+      placeholder: |
+        Camera mode and steps
+        Watch or host result
+        Camera result (or unknown)
     validations:
       required: true

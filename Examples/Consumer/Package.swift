@@ -8,6 +8,9 @@ let package = Package(
     targets: [
         .executableTarget(name: "Example", dependencies: [
             .product(name: "TriggerKit", package: "WristTrigger")
+        ]),
+        .executableTarget(name: "CameraDemo", dependencies: [
+            .product(name: "TriggerKit", package: "WristTrigger")
         ])
     ]
 )

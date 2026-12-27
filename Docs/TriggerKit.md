@@ -4,20 +4,20 @@ TriggerKit is the camera layer of WristTrigger. It requires Swift 6 and targets 
 
 ## Add the package
 
-In Xcode, use **File → Add Package Dependencies → Add Local** and select the checkout root. Add only **TriggerKit** to the consuming target. For a sibling Swift package, use these entries in `Package.swift`.
+In Xcode, use **File → Add Package Dependencies** with `https://github.com/boykodimitrov2525-hash/wristtrigger-oss.git`. Select the exact prerelease `1.3.0-beta.1` and add **TriggerKit** to your target. In a Swift 6 package, use the repository identity for the dependency and the product name for the import.
 
 ```swift
 dependencies: [
-    .package(name: "WristTrigger", path: "../WristTrigger")
+    .package(url: "https://github.com/boykodimitrov2525-hash/wristtrigger-oss.git", exact: "1.3.0-beta.1")
 ],
 targets: [
     .executableTarget(name: "MyRemote", dependencies: [
-        .product(name: "TriggerKit", package: "WristTrigger")
+        .product(name: "TriggerKit", package: "wristtrigger-oss")
     ])
 ]
 ```
 
-Once a release is published, replace the local dependency with its Git URL and select a published version. The package identity follows the repository name. The library product and Swift import are both `TriggerKit`.
+The tagged beta predates the offline demo and battery reading fix. To test current source from a checkout of `main`, [run CameraDemo](../README.md#try-the-camera-demo). The [example package](../Examples/Consumer/Package.swift) uses a local path so SwiftPM exercises the code in the checkout.
 
 Try [the consumer example](../Examples/Consumer/Sources/Example/main.swift) from the checkout root.
 

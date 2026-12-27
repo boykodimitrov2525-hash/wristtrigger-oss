@@ -2,10 +2,28 @@
 
 Control a Canon camera from Apple Watch. Pair directly over Bluetooth for the shutter, autofocus and movie controls. Connect over Wi-Fi for exposure settings, live view and AF point placement. The watch sends commands to the camera without an iPhone relay.
 
-**1.3.0-beta.1 · Build 37 · Source preview**
+**[1.3.0-beta.1 · Build 37](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/releases/tag/1.3.0-beta.1) · Source preview**
 Developed with the EOS R6 Mark III. Earlier builds were tested on that camera. This beta still needs watch and camera verification. See the [compatibility matrix](Docs/Compatibility.md) before relying on it for a shoot.
 
-[Build the watch app](#build-the-watch-app) · [Use TriggerKit](Docs/TriggerKit.md) · [Run checks](#check-the-source) · [Beta notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
+[Try the demo](#try-the-camera-demo) · [Build the watch app](#build-the-watch-app) · [Use TriggerKit](Docs/TriggerKit.md) · [Camera reports](Docs/Compatibility.md#report-a-camera-test) · [Contribute](CONTRIBUTING.md)
+
+## Try the camera demo
+
+On a Mac running macOS 14 or later with Swift 6, run these commands in Terminal. The demo lives on `main` and uses TriggerKit with a simulated camera. Once cloned, it runs offline without a watch, camera or signing account.
+
+```sh
+git clone https://github.com/boykodimitrov2525-hash/wristtrigger-oss.git
+cd wristtrigger-oss
+swift run --package-path Examples/Consumer CameraDemo
+```
+
+1. Select **400**. The app writes ISO and reads the value back.
+2. Press **Space**. The shutter uses one of 12 simulated frames.
+3. Check **Simulate a busy camera on the next shot** and press the shutter. The counter stays at 11. Only another press takes the next shot.
+
+The [demo source](Examples/Consumer/Sources/CameraDemo) uses a session-local `URLProtocol` to answer camera requests in memory. It never uses a radio or saves images. For a terminal-only walkthrough, append `--check` to the last command.
+
+**Testing on a real Canon?** [Share one result](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues/new?template=compatibility.yml) even if pairing failed. Use the [bug form](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues/new?template=bug.yml) for simulator or build problems.
 
 ## Choose a connection
 

@@ -12,6 +12,21 @@ The watch app targets watchOS 10 and later. Earlier development notes record the
 
 Prior testing used R6 Mark III firmware 1.1.x. A shared remote or API name alone does not establish support. Permissions, shooting mode, lens and firmware matter. For activation and configuration, check the [camera manual](https://cam.start.canon/en/C022/manual/html/UG-07_Network_0080.html).
 
+## Report a camera test
+
+We are looking for one observation at a time, especially on the **EOS R6 Mark III** with the current build and on other EOS bodies. A failed connection is useful. You can stop after the first step. Use a camera you control, away from a live shoot.
+
+1. Note the camera model, firmware, app version or commit, host device and OS. Pick one transport. If a remote is already paired, keep it paired. Skip any step that would erase a pairing or network setting.
+2. With the watch already connected over Bluetooth, check whether it reconnects after you reopen the app. For HTTPS, compare the displayed ISO with the camera. Neither check requires a shutter press.
+3. Optionally, in single-shot stills mode with space on the card, frame a non-private subject. Tap once. Verify the file count on the camera. If the result is unclear, stop and inspect playback before trying anything else.
+4. [Send a hardware report](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues/new?template=compatibility.yml). Include the result observed on the camera and what the app showed. Leave untested features out. Omit serials, login details, addresses, identifiers and photos.
+
+[Browse existing reports](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues?q=is%3Aissue%20%22%5BCamera%5D%22%20in%3Atitle). Add a comment if the hardware, build and symptom match. For simulator or build issues use the [bug form](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues/new?template=bug.yml). Use the [private reporting instructions](../SECURITY.md) for security issues.
+
+### Evidence for current builds
+
+No external hardware report has been verified for this beta yet. The table above records earlier development tests. The offline demo exercises the client with simulated replies and cannot establish compatibility.
+
 ## Before a shoot
 
 - Check the camera display and card after a test exposure. Confirm remote control is enabled in the current camera mode.

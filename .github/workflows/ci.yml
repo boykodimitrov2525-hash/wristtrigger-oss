@@ -22,12 +22,16 @@ jobs:
         with:
           persist-credentials: false
       - run: swift --version
+      - name: Validate the package manifest for indexing
+        run: swift package dump-package | python3 -m json.tool > /dev/null
       - run: scripts/test.sh
       - run: swift run TriggerSelfCheck
       - run: scripts/test.sh -c release
       - run: swift run -c release TriggerSelfCheck
       - name: Import TriggerKit without the watch app
         run: swift run --package-path Examples/Consumer Example
+      - name: Exercise the offline camera demo
+        run: swift run --package-path Examples/Consumer CameraDemo --check
 
   watch:
     name: Unsigned watchOS app and widget

@@ -1,9 +1,16 @@
 # Contributing to WristTrigger
 
 A camera compatibility report is useful even if only one feature works.
-Use the compatibility issue form to describe your camera, firmware, host OS,
+Use the [compatibility issue form](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues/new?template=compatibility.yml) to describe your camera, firmware, host OS,
 connection type and observations. Remove personal identifiers, login details,
 network addresses and images. Follow [SECURITY.md](SECURITY.md) for private reports.
+
+## Reviewing camera reports
+
+- Start with [open issues](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/issues) and [pull requests](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/pulls). Prioritize unintended captures, stuck controls, loss of pairing and crashes.
+- Check the build, firmware, transport and observed camera behavior. Ask only for missing details. A command acknowledgement alone cannot verify a saved photo.
+- Link each usable report in [Compatibility](Docs/Compatibility.md#evidence-for-current-builds) with the tested feature, build and result. Distinguish tester reports from independent reproduction. Keep conflicting results visible.
+- Reproduce failures with a small test when possible. Link the change to the issue and ask the reporter to retest the affected build before marking hardware behavior verified.
 
 ## Local checks
 
@@ -16,6 +23,7 @@ swift run TriggerSelfCheck
 scripts/test.sh -c release
 swift run -c release TriggerSelfCheck
 swift run --package-path Examples/Consumer Example
+swift run --package-path Examples/Consumer CameraDemo --check
 ```
 
 `scripts/test.sh` runs `swift test` and supplies the Swift Testing macro path

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added an offline Mac camera demo with ISO readback, simulated shutter and busy response. Run `swift run --package-path Examples/Consumer CameraDemo` from the checkout.
 - Fixed camera status when a battery grip returns an invalid slot or a value outside 0–100%. The watch now shows the lowest valid charge, or a dash if no reading is available.
 
 ## 1.3.0-beta.1 (build 37) · 27 December 2026
