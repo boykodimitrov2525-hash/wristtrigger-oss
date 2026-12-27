@@ -1,0 +1,35 @@
+name: Camera compatibility
+description: Share a hardware test result, including partial support and failures.
+body:
+  - type: input
+    id: hardware
+    attributes:
+      label: Camera model and firmware
+      description: Omit serial numbers, addresses and other identifiers.
+    validations:
+      required: true
+  - type: input
+    id: software
+    attributes:
+      label: Watch model, watchOS and WristTrigger version
+      description: For a TriggerKit integration, include the host OS and library version.
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport tested
+      multiple: true
+      options:
+        - Bluetooth LE
+        - Camera Control API over HTTPS
+        - Camera Control API over HTTP on an isolated network
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: What worked, failed or remains untested?
+      description: For each feature tested, describe the camera settings and the result observed on the camera. Do not include login details, network addresses or private photos.
+    validations:
+      required: true

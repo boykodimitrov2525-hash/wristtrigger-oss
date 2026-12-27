@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a reproducible problem with WristTrigger or TriggerKit.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security concerns, follow SECURITY.md. Remove passwords, addresses, device IDs, signing details, and private photos from all reports.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Include your installation method and Xcode version for build problems.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Setup
+      description: Include watch model, watchOS version, camera model, firmware, selected mode and connection type, as applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Mention interruptions, reconnects or held controls. Reproduce only when safe.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+      description: Include what the watch displayed and what actually happened on the camera.
+    validations:
+      required: true

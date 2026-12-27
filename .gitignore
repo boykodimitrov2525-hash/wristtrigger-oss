@@ -1,0 +1,52 @@
+# SwiftPM, Xcode and local build products
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcodeproj/
+!WristTrigger.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcuserstate
+*.xcarchive/
+*.xcresult/
+*.dSYM/
+*.ipa
+*.app/
+*.appex/
+
+# Local signing and credentials
+Local.xcconfig
+.env*
+*.mobileprovision
+*.provisionprofile
+*.p8
+*.p12
+*.cer
+*.pem
+*.key
+*.keychain*
+*.pfx
+
+# Local tools and diagnostics
+.DS_Store
+._*
+graft/
+.cache/
+*.log
+*.trace
+*.crash
+*.ips
+
+# Generated icon, previews, camera captures and recordings
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.webp
+*.gif
+*.cr3
+*.dng
+*.tiff
+*.mp4
+*.mov

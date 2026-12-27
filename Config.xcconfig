@@ -1,0 +1,7 @@
+// Shared by the watch app and widget. Keep personal settings in Local.xcconfig.
+MARKETING_VERSION = 1.3.0
+CURRENT_PROJECT_VERSION = 37
+WATCHOS_DEPLOYMENT_TARGET = 10.0
+SWIFT_VERSION = 6.0
+WRISTTRIGGER_BUNDLE_ID = local.wristtrigger.watch
+#include? "Local.xcconfig"

@@ -1,0 +1,109 @@
+# TriggerKit
+
+TriggerKit is the camera layer of WristTrigger. It requires Swift 6 and targets macOS 14+, iOS 17+ and watchOS 10+. Its source is in [Sources/TriggerKit](../Sources/TriggerKit). It uses Apple frameworks directly, has no external package dependencies and builds without SwiftUI, the watch app, the widget or the Mac tools.
+
+## Add the package
+
+In Xcode, use **File → Add Package Dependencies → Add Local** and select the checkout root. Add only **TriggerKit** to the consuming target. For a sibling Swift package, use these entries in `Package.swift`.
+
+```swift
+dependencies: [
+    .package(name: "WristTrigger", path: "../WristTrigger")
+],
+targets: [
+    .executableTarget(name: "MyRemote", dependencies: [
+        .product(name: "TriggerKit", package: "WristTrigger")
+    ])
+]
+```
+
+Once a release is published, replace the local dependency with its Git URL and select a published version. The package identity follows the repository name. The library product and Swift import are both `TriggerKit`.
+
+Try [the consumer example](../Examples/Consumer/Sources/Example/main.swift) from the checkout root.
+
+```sh
+swift run --package-path Examples/Consumer Example
+```
+
+With no argument this prints an eight-second host countdown and a two-second camera delay. Supplying a host explicitly reads its camera model over HTTPS on port 443. It never issues a shooting command.
+
+## API guide
+
+| Type | Responsibility |
+| --- | --- |
+| `CanonRemoteProtocol` | Pure functions for identify payloads, button presses and releases |
+| `CameraRemote` | Bluetooth pairing, reconnection, camera actions, timer and time-lapse |
+| `CameraEndpoint` | Host and port validation, HTTPS and local HTTP policy |
+| `CanonCCAPIClient` | Async camera settings, capture, recording, live view and AF commands |
+| `CCAPIGate` | Serial request scheduling, root greeting, backoff and expiry |
+| `ExposureControl` | Observable connection state, camera-reported settings and ordered writes |
+| `FocusControl` | Live-view lifetime, frames and focus point placement |
+
+### Bluetooth from an app
+
+Add `NSBluetoothAlwaysUsageDescription` to the host app. Create the controller on the main actor and keep it alive as long as you need the connection. Starting it may prompt for Bluetooth permission. Call `pairNewCamera()` only after the user initiates pairing.
+
+```swift
+import TriggerKit
+
+@MainActor
+final class RemoteSession {
+    let remote = CameraRemote(remoteName: "My Remote")
+    let exposure = ExposureControl()
+
+    func activate() {
+        remote.wifi = exposure
+        remote.start()
+        remote.resume()
+    }
+
+    func takePhoto() {
+        guard remote.captureReady, remote.canSelectMode else { return }
+        remote.selectMode(.photo)
+        remote.shutterAction()
+    }
+
+    func deactivate() {
+        remote.suspend()
+        exposure.interruptSettingWrites()
+    }
+}
+```
+
+The `wifi` reference is weak. Keep a strong reference to the exposure controller. Call `deactivate()` when the scene leaves the active state and `activate()` when it returns. Pairing another device clears the previous Wi-Fi configuration. `remote.forget()` removes both connections from the app. It cannot revoke an operation already accepted by the camera.
+
+Use `CameraRemote` for holds. When calling `CanonCCAPIClient.shutter(_:notAfter:)` directly, retain the original client until you send its release, even if the selected camera changes.
+
+Balance `shutterDown()` with `shutterUp()` and `focusDown()` with `focusUp()`, including canceled gestures. For Bluetooth video, ask the operator to inspect the camera whenever `needsRecordingCheck` is true. Pass that observation to `confirmRecording(onCamera:)` before a toggle. Never retry a toggle automatically.
+
+If the camera is recording while disconnected, the recording check stays available.
+Stop recording on the camera and confirm the stopped state in the app, or
+reconnect to the same camera and check its indicator again before sending a command.
+
+### Read exposure over HTTPS
+
+Enable local networking permissions as appropriate for the host. Pass the port shown by the camera. The following example changes no settings.
+
+```swift
+import Foundation
+import TriggerKit
+
+func readISO(host: String, port: Int, login: URLCredential?) async throws -> CCAPISetting {
+    let camera = CanonCCAPIClient(host: host, port: port, credential: login)
+    return try await camera.setting(.iso)
+}
+```
+
+Use a credential with `persistence: .none`. The client handles Basic and Digest challenges on the configured HTTPS host and port, leaves TLS trust to the system and declines redirects. The default session stores neither cookies nor credentials. A custom URLSession is useful for tests. Configure its privacy settings yourself.
+
+Reuse a client or share one `CCAPIGate` per camera. The gate sends the API root first after an idle period, serializes requests, and backs off after communication failures. A command with an elapsed `notAfter` deadline is discarded. Cancellation cannot recall a request already sent. Check the camera before retrying.
+
+For observable state, call `exposure.configure(address:username:password:)` with the host and optional port in the address. A true return means the input was accepted. Wait for `reachable` before shooting. Read `settings` for camera-supported choices and `confirmedValue(of:)` for acknowledged values. A saved HTTPS address that required credentials needs a new login after restart. See [connection security](../SECURITY.md#camera-connections).
+
+### Live view
+
+Create `FocusControl(exposure:)` and call `setVisible(true)` only for an active, visible view. Call `setVisible(false)` on dismissal, backgrounding and teardown. Coordinates for `move(to:)` are normalized to 0…1 with the origin at top left. The controller coalesces rapid changes. After an endpoint change, explicitly opt in again before starting a new stream.
+
+### Testing
+
+Inject isolated `UserDefaults` suites into both controllers and a `URLSession` with a stub `URLProtocol` into `ExposureControl`. The [connection tests](../Tests/TriggerKitTests/ConnectionTests.swift) cover failed setup, secure defaults, cancellation, forgetting and reconnecting. Use real equipment only for the [device checklist](Release.md#physical-verification).

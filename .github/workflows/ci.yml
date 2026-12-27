@@ -1,0 +1,76 @@
+name: Checks
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    name: Swift package and independent consumer
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - run: swift --version
+      - run: scripts/test.sh
+      - run: swift run TriggerSelfCheck
+      - run: scripts/test.sh -c release
+      - run: swift run -c release TriggerSelfCheck
+      - name: Import TriggerKit without the watch app
+        run: swift run --package-path Examples/Consumer Example
+
+  watch:
+    name: Unsigned watchOS app and widget
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk watchsimulator --show-sdk-version
+          plutil -lint WristTrigger.xcodeproj/project.pbxproj WatchApp/Info.plist WidgetExtension/Info.plist
+      - name: Generate external icon catalog
+        run: |
+          mkdir -p "$RUNNER_TEMP/Watch Assets"
+          scripts/generate.sh "$RUNNER_TEMP/Watch Assets"
+      - name: Compile watchOS Simulator release
+        run: |
+          xcodebuild -project WristTrigger.xcodeproj -scheme WristTrigger \
+            -configuration Release -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" CODE_SIGNING_ALLOWED=NO build
+      - name: Check app metadata and embedded widget
+        run: |
+          app="$RUNNER_TEMP/DerivedData/Build/Products/Release-watchsimulator/WristTrigger.app"
+          widget="$app/PlugIns/WristTriggerWidget.appex"
+          plutil -lint "$app/Info.plist" "$widget/Info.plist" "$app/PrivacyInfo.xcprivacy"
+          python3 - "$app" "$widget" <<'PY'
+          import plistlib
+          import sys
+          from pathlib import Path
+          app, widget = map(Path, sys.argv[1:])
+          info = plistlib.loads((app / "Info.plist").read_bytes())
+          extension = plistlib.loads((widget / "Info.plist").read_bytes())
+          assert info["WKWatchOnly"] and info["WKApplication"]
+          assert info["NSBluetoothAlwaysUsageDescription"] and info["NSLocalNetworkUsageDescription"]
+          assert not info.get("WKBackgroundModes")
+          assert not info["NSAppTransportSecurity"].get("NSAllowsArbitraryLoads")
+          assert extension["CFBundleIdentifier"] == info["CFBundleIdentifier"] + ".widget"
+          for key in ["CFBundleVersion", "CFBundleShortVersionString"]:
+              assert info[key] == extension[key]
+          assert extension["NSExtension"]["NSExtensionPointIdentifier"] == "com.apple.widgetkit-extension"
+          assert info["CFBundleIcons"]["CFBundlePrimaryIcon"]["CFBundleIconName"] == "AppIcon"
+          assert (app / "Assets.car").is_file()
+          PY
