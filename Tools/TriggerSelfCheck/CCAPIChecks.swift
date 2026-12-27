@@ -284,42 +284,66 @@ private func pause(_ seconds: Double) async {
     try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
 }
 
+// Wait for an observed event. The timeout bounds failures on a stalled executor.
+private func observed(_ condition: () async -> Bool) async -> Bool {
+    let limit = ContinuousClock.now.advanced(by: .seconds(3))
+    while !(await condition()) {
+        guard ContinuousClock.now < limit else { return false }
+        await pause(0.002)
+    }
+    return true
+}
+
 private func runGateChecks(_ log: CheckLog) async {
     // One at a time, in the order asked.
     let gate = CCAPIGate(coolDown: 0)
     let order = GateRecorder()
+    let orderedHold = AsyncStream<Void>.makeStream()
+    var enqueuedInOrder = true
     var tasks: [Task<Void, Never>] = []
     for id in 0..<5 {
         tasks.append(Task {
             _ = try? await gate.run { () -> Int in
                 order.begin(id)
-                await pause(0.03)
+                if id == 0 { for await _ in orderedHold.stream {} }
                 order.end(id)
                 return id
             }
         })
-        await pause(0.005)  // let each one queue before the next
+        let admitted = await observed {
+            if id == 0 { return order.snapshot().began == [0] }
+            return await gate.queuedRequestCount == id
+        }
+        if !admitted { enqueuedInOrder = false; break }
     }
+    orderedHold.continuation.finish()
     for task in tasks { await task.value }
     let seen = order.snapshot()
     log.add(seen.max == 1, "CCAPI gate: one request at a time (max \(seen.max))")
-    log.add(seen.began == [0, 1, 2, 3, 4], "CCAPI gate: requests go out in the order asked (\(seen.began))")
+    log.add(enqueuedInOrder && seen.began == [0, 1, 2, 3, 4], "CCAPI gate: requests go out in the order asked (\(seen.began))")
 
     // A started request runs to the end when its caller is cancelled.
     let running = GateRecorder()
+    let activeHold = AsyncStream<Void>.makeStream()
     let first = Task { () -> Error? in
         do {
-            _ = try await gate.run { () -> Int in running.begin(1); await pause(0.1); running.end(1); return 1 }
+            try await gate.run {
+                running.begin(1)
+                for await _ in activeHold.stream {}
+                running.end(1)
+            }
             return nil
         } catch { return error }
     }
-    await pause(0.02)
+    let active = await observed { running.snapshot().began == [1] }
     let second = Task { _ = try? await gate.run { () -> Int in running.begin(2); running.end(2); return 2 } }
+    let behindFirst = await observed { await gate.queuedRequestCount == 1 }
     first.cancel()
+    activeHold.continuation.finish()
     let firstError = await first.value
     await second.value
     let after = running.snapshot()
-    log.add(firstError is CancellationError, "CCAPI gate: cancelled caller gets CancellationError")
+    log.add(active && behindFirst && firstError is CancellationError, "CCAPI gate: cancelled caller gets CancellationError")
     log.add(after.ended[1] != nil, "CCAPI gate: a started request isn't cut off by its caller's cancel")
     if let end1 = after.ended[1], let start2 = after.started[2] {
         log.add(start2 >= end1, "CCAPI gate: next request waits for the cancelled one's reply")
@@ -329,19 +353,28 @@ private func runGateChecks(_ log: CheckLog) async {
 
     // A caller cancelled while waiting sends nothing.
     let waitingLog = GateRecorder()
-    let holder = Task { _ = try? await gate.run { () -> Int in await pause(0.1); return 0 } }
-    await pause(0.02)
+    let blocker = GateRecorder()
+    let waitingHold = AsyncStream<Void>.makeStream()
+    let holder = Task {
+        try? await gate.run {
+            blocker.begin(0)
+            for await _ in waitingHold.stream {}
+            blocker.end(0)
+        }
+    }
+    let held = await observed { blocker.snapshot().began == [0] }
     let waiter = Task { () -> Error? in
         do {
             _ = try await gate.run { () -> Int in waitingLog.begin(9); waitingLog.end(9); return 9 }
             return nil
         } catch { return error }
     }
-    await pause(0.02)
+    let queued = await observed { await gate.queuedRequestCount == 1 }
     waiter.cancel()
+    waitingHold.continuation.finish()
     let waiterError = await waiter.value
     await holder.value
-    log.add(waiterError is CancellationError && waitingLog.snapshot().began.isEmpty,
+    log.add(held && queued && waiterError is CancellationError && waitingLog.snapshot().began.isEmpty,
             "CCAPI gate: a caller cancelled while waiting sends nothing")
 
     // After a request with no answer, the failing caller hears at once, the next request

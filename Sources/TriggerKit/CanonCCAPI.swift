@@ -390,6 +390,8 @@ public actor CCAPIGate {
     private let maxCoolDown: TimeInterval
     private var busy = false
     private var waiting: [CheckedContinuation<Void, Never>] = []
+    // Let the package self-check observe admission without relying on task scheduling delays.
+    package var queuedRequestCount: Int { waiting.count }
     private var unanswered = 0
     private var notBefore: Date?
     private let greetAfter: TimeInterval
