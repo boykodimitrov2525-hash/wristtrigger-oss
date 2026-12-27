@@ -1,9 +1,9 @@
 # Protocol references and acknowledgments
 
-The proposed [MIT license](LICENSE) covers WristTrigger, TriggerKit and TriggerUI
-subject to the [release rights review](Docs/LicenseReview.md). It does not grant rights to the external works linked here. The
-licenses below describe those references. Check the upstream terms before reusing
-their code, documentation or data.
+The [MIT license](LICENSE) covers the original work in WristTrigger, TriggerKit
+and TriggerUI. It does not grant rights to the external works linked here.
+The [release rights review](Docs/LicenseReview.md) records how those works
+were consulted. Check upstream terms before reusing code, documentation or data.
 
 ## What ships
 

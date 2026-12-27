@@ -5,7 +5,7 @@ Control a Canon camera from Apple Watch. Pair directly over Bluetooth for the sh
 **1.3.0-beta.1 · Build 37 · Source preview**
 Developed with the EOS R6 Mark III. Earlier builds were tested on that camera. This beta still needs watch and camera verification. See the [compatibility matrix](Docs/Compatibility.md) before relying on it for a shoot.
 
-[Install the watch app](#build-the-watch-app) · [Use TriggerKit](Docs/TriggerKit.md) · [Run checks](#check-the-source) · [Contribute](CONTRIBUTING.md)
+[Build the watch app](#build-the-watch-app) · [Use TriggerKit](Docs/TriggerKit.md) · [Run checks](#check-the-source) · [Beta notes](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
 
 ## Choose a connection
 
@@ -41,6 +41,8 @@ Replace the example path with a dedicated, writable directory outside the checko
 ### Bluetooth
 
 On the camera, open **Connect to Wireless Remote** and add a device. On the watch, tap **Search**, then confirm pairing on the camera if prompted. The R6 Mark III stores one wireless remote. If switching from another remote, clear its entry on the camera first.
+
+If camera Wi-Fi is configured, **Cancel** at the confirmation keeps it intact. **Clear and search** removes the address and login immediately so the watch cannot send commands to the previous camera. Stopping the search later will not restore those settings.
 
 - Tap the shutter for a photo. Hold for continuous shooting when the camera's drive mode allows it. **AF** sends a half press.
 - Tap **Photo** to choose Video, Timer or Lapse. Check the camera's movie mode and remote-control setting before recording. Verify the REC indicator whenever the watch asks.
@@ -89,6 +91,6 @@ The [Mac probe](Docs/Compatibility.md#mac-bluetooth-probe) operates a real camer
 
 ## License and credits
 
-Proposed [MIT](LICENSE) · [Rights review](Docs/LicenseReview.md) · [Protocol references and acknowledgments](NOTICE.md) · [Report a security issue](SECURITY.md)
+[MIT license](LICENSE) · [Rights review](Docs/LicenseReview.md) · [Protocol references and acknowledgments](NOTICE.md) · [Report a security issue](SECURITY.md)
 
 Independent project. Canon and Apple do not sponsor or endorse WristTrigger.

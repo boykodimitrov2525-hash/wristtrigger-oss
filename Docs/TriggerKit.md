@@ -70,7 +70,17 @@ final class RemoteSession {
 }
 ```
 
-The `wifi` reference is weak. Keep a strong reference to the exposure controller. Call `deactivate()` when the scene leaves the active state and `activate()` when it returns. Pairing another device clears the previous Wi-Fi configuration. `remote.forget()` removes both connections from the app. It cannot revoke an operation already accepted by the camera.
+The `wifi` reference is weak. Keep a strong reference to the exposure controller. Call `deactivate()` when the scene leaves the active state and `activate()` when it returns.
+
+Check the result of `remote.pairNewCamera()` before showing a search screen.
+
+| Result | What the host should do |
+| --- | --- |
+| `.started` | Show pairing progress with a cancel action that calls `remote.cancelPairing()`. Without configured Wi-Fi, pairing can wait for Bluetooth to become available. |
+| `.bluetoothUnavailable` | Keep the current Wi-Fi connection. Check Bluetooth power and permissions before retrying. |
+| `.confirmWiFiRemoval` | Ask before removing the current Wi-Fi address and login. Only after confirmation, call `remote.pairNewCamera(clearingWiFi: true)` and check its result again. |
+
+Clearing Wi-Fi takes effect at the start of the search. Canceling a search cannot restore it. `remote.forget()` removes both connections from the app. It cannot revoke an operation already accepted by the camera.
 
 Use `CameraRemote` for holds. When calling `CanonCCAPIClient.shutter(_:notAfter:)` directly, retain the original client until you send its release, even if the selected camera changes.
 

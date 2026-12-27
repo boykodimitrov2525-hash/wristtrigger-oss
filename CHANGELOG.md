@@ -2,6 +2,15 @@
 
 ## 1.3.0-beta.1 (build 37) · Unreleased
 
+Control a Canon camera from Apple Watch or use [TriggerKit](Docs/TriggerKit.md) in a Swift app. This beta ships as source. [Build the watch app](README.md#build-the-watch-app) with Xcode 16 or newer and the watchOS platform.
+
+### Known limitations
+
+- Earlier builds were tested on the EOS R6 Mark III. This beta still needs a physical watch and camera test. Other Canon models remain unverified. See [camera compatibility](Docs/Compatibility.md).
+- Simulator previews cannot operate a camera. On a watch, keep the app active for timers and time-lapses. Confirm recording and saved shots on the camera.
+- Live view is experimental and off by default. Stop the session if the camera reports communication errors.
+- Confirming **Clear and search** removes the previous camera's Wi-Fi settings immediately, even if the new pairing fails. Cancel at the confirmation to keep those settings.
+
 ### Added
 
 - Native Xcode project and shared scheme with local signing overrides.
@@ -12,6 +21,8 @@
 
 ### Fixed
 
+- Pairing now asks before removing camera Wi-Fi settings. If Bluetooth is unavailable, the configured address and login stay intact.
+- TriggerKit builds with Swift 6.1. Queue cancellation checks wait for the request to enter the queue before canceling it.
 - Bluetooth interruptions cancel queued photos. A new Wi-Fi shot also clears an earlier queued press.
 - Recording checks stay available offline. The Mac probe requires both Bluetooth acknowledgements before a second video toggle.
 - Live view stops retrying after a rejected login. Simulator previews use simulated camera controls.

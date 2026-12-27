@@ -65,11 +65,37 @@ import Testing
     let remote = CameraRemote.preview(.connecting)
     let exposure = ExposureControl.preview(.ready, reachable: true)
     remote.wifi = exposure
-    remote.pairNewCamera()
+    let original = exposure.connectionID
+    #expect(remote.pairNewCamera() == .confirmWiFiRemoval)
+    #expect(!remote.isPairing && remote.usesWiFi)
+    #expect(exposure.connectionID == original && !exposure.address.isEmpty)
+    #expect(remote.pairNewCamera(clearingWiFi: true) == .started)
+    #expect(exposure.connectionID != original)
     #expect(!remote.captureReady)
     #expect(exposure.address.isEmpty)
     remote.cancelPairing()
     #expect(!remote.usesWiFi)
+}
+
+@MainActor
+@Test func unavailableBluetoothPreservesSavedWiFiEvenAfterConfirmation() {
+    let suite = "CameraTests." + UUID().uuidString
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    defaults.set("camera.invalid", forKey: "TriggerKit.ccapiHTTPSAddress")
+    defaults.set(true, forKey: "TriggerKit.ccapiRequiresLogin")
+    let exposure = ExposureControl(defaults: defaults)
+    let remote = CameraRemote.preview(.notPaired, cameraName: nil)
+    remote.wifi = exposure
+    let original = exposure.connectionID
+    #expect(remote.pairNewCamera() == .confirmWiFiRemoval)
+    for state in [CBManagerState.poweredOff, .unauthorized, .unsupported, .resetting, .unknown] {
+        remote.handleState(state)
+        #expect(remote.pairNewCamera(clearingWiFi: true) == .bluetoothUnavailable)
+        #expect(!remote.isPairing && exposure.connectionID == original)
+        let reopened = ExposureControl(defaults: defaults)
+        #expect(reopened.address == "camera.invalid" && reopened.requiresLogin)
+    }
 }
 
 @MainActor

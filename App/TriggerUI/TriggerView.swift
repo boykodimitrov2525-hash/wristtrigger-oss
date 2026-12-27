@@ -915,6 +915,37 @@ struct PressStyle<Face: View>: ButtonStyle {
 
 // MARK: Pairing
 
+/// Use the same confirmation for first pairing, retries and camera replacement.
+private struct PairCameraButton<Label: View>: View {
+    let remote: CameraRemote
+    @ViewBuilder let label: () -> Label
+    @ViewState private var confirmRemoval = false
+    @ViewState private var bluetoothUnavailable = false
+
+    var body: some View {
+        Button { search() } label: { label() }
+            .alert("Clear camera Wi-Fi?", isPresented: $confirmRemoval) {
+                Button("Clear and search", role: .destructive) { search(clearingWiFi: true) }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Starting a search removes the camera address and login, even if you cancel the search later.")
+            }
+            .alert("Bluetooth unavailable", isPresented: $bluetoothUnavailable) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Check Bluetooth and app permissions, then try again. Your camera Wi-Fi settings are unchanged.")
+            }
+    }
+
+    private func search(clearingWiFi: Bool = false) {
+        switch remote.pairNewCamera(clearingWiFi: clearingWiFi) {
+        case .started: break
+        case .confirmWiFiRemoval: confirmRemoval = true
+        case .bluetoothUnavailable: bluetoothUnavailable = true
+        }
+    }
+}
+
 struct PairScreen: View {
     @ObservedObject var remote: CameraRemote
     var exposure: ExposureControl? = nil
@@ -938,7 +969,7 @@ struct PairScreen: View {
                         Button("Cancel", action: remote.cancelPairing)
                             .buttonStyle(ActionButtonStyle(prominent: false))
                     } else {
-                        Button("Search", action: remote.pairNewCamera)
+                        PairCameraButton(remote: remote) { Text("Search") }
                             .buttonStyle(ActionButtonStyle(prominent: true))
                         if let exposure {
                             NavigationLink("Camera Wi-Fi") { CameraWiFiScreen(exposure: exposure) }
@@ -1014,13 +1045,16 @@ struct StatusScreen: View {
     @ViewBuilder private var actions: some View {
         switch remote.status {
         case .failed:
-            Button("Try again") { remote.isPaired ? remote.reconnect() : remote.pairNewCamera() }
-                .buttonStyle(ActionButtonStyle(prominent: true))
             if remote.isPaired {
-                Button("Pair new camera", action: remote.pairNewCamera)
+                Button("Try again", action: remote.reconnect)
+                    .buttonStyle(ActionButtonStyle(prominent: true))
+                PairCameraButton(remote: remote) { Text("Pair new camera") }
                     .buttonStyle(ActionButtonStyle(prominent: false))
                 NavigationLink("Settings") { SettingsScreen(remote: remote) }
                     .buttonStyle(ActionButtonStyle(prominent: false))
+            } else {
+                PairCameraButton(remote: remote) { Text("Try again") }
+                    .buttonStyle(ActionButtonStyle(prominent: true))
             }
         case .connecting:
             Button("Try again", action: remote.reconnect)
@@ -1344,7 +1378,7 @@ private struct ConnectionSettings: View {
                         AtlasRowLabel(title: "Remote", value: remote.remoteName, showsChevron: false)
                     }
                     AtlasRows {
-                        Button(action: remote.pairNewCamera) { AtlasRowLabel(title: "Pair another camera") }
+                        PairCameraButton(remote: remote) { AtlasRowLabel(title: "Pair another camera") }
                         Divider()
                         NavigationLink {
                             ForgetScreen(remote: remote)

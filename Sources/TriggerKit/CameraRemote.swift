@@ -316,15 +316,33 @@ public final class CameraRemote: NSObject, ObservableObject {
         reconnect()
     }
 
-    /// Scans for a camera on its wireless remote pairing screen and pairs with the first one found.
-    public func pairNewCamera() {
+    public enum PairingResult: Equatable, Sendable {
+        case started
+        case bluetoothUnavailable
+        case confirmWiFiRemoval
+    }
+
+    /// Pairs with the first camera found on its wireless remote pairing screen.
+    /// When Wi-Fi is configured, wait for Bluetooth and ask before discarding the
+    /// old connection. Cancelling a confirmed search cannot restore that connection.
+    @discardableResult
+    public func pairNewCamera(clearingWiFi: Bool = false) -> PairingResult {
+        if let wifi, !wifi.address.isEmpty {
+            switch status {
+            case .starting, .bluetoothOff, .bluetoothUnauthorized, .bluetoothUnsupported:
+                return .bluetoothUnavailable
+            default: break
+            }
+            if let central, central.state != .poweredOn { return .bluetoothUnavailable }
+            guard clearingWiFi else { return .confirmWiFiRemoval }
+        }
         stopProgram("stopped: pairing a camera", haptic: nil)
         dropConnection()
         wifi?.forgetCamera()
         confirmRecording(onCamera: false)
         pairing = true
-        guard central?.state == .poweredOn else { return }  // continues in handleState
-        beginScan()
+        if central?.state == .poweredOn { beginScan() }  // otherwise continues in handleState
+        return .started
     }
 
     public func cancelPairing() {

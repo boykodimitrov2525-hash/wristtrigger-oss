@@ -2,17 +2,18 @@
 
 **Release candidate 1.3.0-beta.1, build 37 · 27 December 2026**
 
-**Publication on hold.** The source inventory is complete. MIT is the proposed license.
-The publisher still needs to confirm rights to the code, artwork and any material
-obtained under separate terms. No publication or grant of third-party rights is
-implied by this review.
+**Source review complete for this candidate.** On 27 December 2026 the project
+owner confirmed control of the original code, documentation and icon and
+approved the [MIT notice](../LICENSE) naming 2026 WristTrigger contributors.
+The owner reported no known separate Canon developer agreement or private
+Canon material requiring further review. Publication requires a separate decision.
 
 ## What was checked
 
 | Surface | Evidence and result |
 | --- | --- |
 | Source and history | The original app history has 11 commits under one author name. The Swift source, new files and release tree were inspected. Git authorship alone cannot establish ownership or rule out an employment agreement. |
-| License text | The candidate [LICENSE](../LICENSE) uses the [OSI MIT text](https://opensource.org/license/mit) with the proposed 2026 WristTrigger contributors notice. Confirm the named holder and initial year before distribution. |
+| License text | The [LICENSE](../LICENSE) uses the [OSI MIT text](https://opensource.org/license/mit) with the owner-approved 2026 WristTrigger contributors notice. |
 | Dependencies | [Package.swift](../Package.swift) declares no external Swift packages. The [example](../Examples/Consumer/Package.swift) uses the local product. The Xcode project references this same checkout. No third-party SDK binaries, firmware, activation software, fonts, media or camera capture archives were found in the candidate tree. |
 | Bluetooth | The Swift implementation uses identifiers, command values and pairing behavior described by three public projects. All three have MIT notices. Their source trees are absent. |
 | Wi-Fi | The Swift client and simulated responses use Canon CCAPI fields and example values. The code names six external projects. No identifiable copied library implementation was found, including the GPLv3 Python client. See [NOTICE.md](../NOTICE.md) for the individual sources and licenses. |
@@ -82,14 +83,11 @@ what happened elsewhere.
 
 ## Before distribution
 
-1. Confirm authority to license the original code, documentation and artwork
-   under MIT. The proposed public notice names WristTrigger contributors and
-   uses 2026, the year development began.
-2. Resolve any separate agreements that actually apply. If additional nonpublic
-   sources or copied material come to light, check the relevant permission or
-   replace the affected parts before distributing them. Keep agreements, raw
-   captures and development transcripts private.
-3. Publish only a reviewed source snapshot after explicit approval. The previous
+1. Reopen this review if a separate agreement, nonpublic source or copied
+   material comes to light. Check permission or replace the affected parts
+   before distribution. Keep agreements, raw captures and development
+   transcripts private.
+2. Publish only a reviewed source snapshot after explicit approval. The previous
    private repository contains the superseded examples. Keep that history
    separate from this repository.
    Recheck the public snapshot and run the [release checks](Release.md).
