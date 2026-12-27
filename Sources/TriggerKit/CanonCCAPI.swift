@@ -128,8 +128,15 @@ public struct CanonCCAPIClient: Sendable {
     /// path reports nothing useful with a grip.
     public func batteryLevels() async throws -> [Int] {
         let object = try Self.jsonObject(await send("GET", path: "devicestatus/batterylist", version: "ver110"))
-        let list = object["batterylist"] as? [[String: Any]] ?? []
-        return list.compactMap { ($0["level"] as? String).flatMap(Int.init) ?? ($0["level"] as? Int) }
+        let list = object["batterylist"] as? [Any] ?? []
+        return list.compactMap { entry in
+            // The watch displays the lowest level. An invalid slot must not
+            // turn into a low-battery warning or hide a valid second battery.
+            guard let slot = entry as? [String: Any],
+                  let raw = slot["level"], let text = Self.string(raw),
+                  let percent = Int(text), (0...100).contains(percent) else { return nil }
+            return percent
+        }
     }
 
     /// The camera's still-shot capacity at its current recording settings.

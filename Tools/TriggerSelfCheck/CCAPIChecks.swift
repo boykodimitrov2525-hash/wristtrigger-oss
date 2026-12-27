@@ -131,6 +131,10 @@ private func runClientChecks(_ log: CheckLog) async {
     let fullCard = try? await client.recordableShots()
     log.add(fullCard == 0, "CCAPI: zero remaining shots is a reported value")
 
+    camera.answer(.json(status: 200, body: #"{"batterylist":[{"level":true},{"level":"0"},{"level":100},{"level":255},{"level":"-1"}]}"#))
+    let levels = try? await client.batteryLevels()
+    log.add(levels == [0, 100], "CCAPI: accept zero and full charge, skip invalid percentages")
+
     // GET one setting.
     camera.answer(.json(status: 200, body: tvReply))
     let tv = try? await client.setting(.tv)

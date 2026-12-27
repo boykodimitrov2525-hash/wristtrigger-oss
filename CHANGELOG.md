@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.3.0-beta.1 (build 37) · Unreleased
+## Unreleased
+
+- Fixed camera status when a battery grip returns an invalid slot or a value outside 0–100%. The watch now shows the lowest valid charge, or a dash if no reading is available.
+
+## 1.3.0-beta.1 (build 37) · 27 December 2026
 
 Control a Canon camera from Apple Watch or use [TriggerKit](Docs/TriggerKit.md) in a Swift app. This beta ships as source. [Build the watch app](README.md#build-the-watch-app) with Xcode 16 or newer and the watchOS platform.
 

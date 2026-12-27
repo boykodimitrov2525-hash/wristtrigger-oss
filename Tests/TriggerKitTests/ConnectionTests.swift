@@ -80,6 +80,8 @@ final class CameraStub: URLProtocol, @unchecked Sendable {
             code = 503
         } else if path.hasSuffix("/deviceinformation") {
             body = #"{"productname":"Test Camera"}"#
+        } else if host == "grip.invalid" && path.hasSuffix("/batterylist") {
+            body = #"{"batterylist":[{"level":-1},{"level":"73"},{"level":false},{"level":"101"},{"level":51},{"level":3.5},null]}"#
         } else if path.hasSuffix("/batterylist") {
             body = #"{"batterylist":[{"level":"63"}]}"#
         } else if path.hasSuffix("/shutterbutton") && host == "expired.invalid" {
@@ -103,6 +105,13 @@ func waitFor(_ predicate: () -> Bool) async throws {
 @Suite(.serialized)
 @MainActor
 struct ConnectionTests {
+    @Test func invalidGripReadingsDoNotMaskTheLowestValidBattery() async throws {
+        let camera = CanonCCAPIClient(host: "grip.invalid", session: CameraStub.session())
+        let levels = try await camera.batteryLevels()
+        #expect(levels == [73, 51])
+        #expect(levels.min() == 51)
+    }
+
     @Test func parseAddresses() {
         #expect(CameraEndpoint("camera.local")?.port == 443)
         #expect(CameraEndpoint("[fe80::1]:8443")?.port == 8443)
