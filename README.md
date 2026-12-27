@@ -42,7 +42,7 @@ Replace the example path with a dedicated, writable directory outside the checko
 
 On the camera, open **Connect to Wireless Remote** and add a device. On the watch, tap **Search**, then confirm pairing on the camera if prompted. The R6 Mark III stores one wireless remote. If switching from another remote, clear its entry on the camera first.
 
-If camera Wi-Fi is configured, **Cancel** at the confirmation keeps it intact. **Clear and search** removes the address and login immediately so the watch cannot send commands to the previous camera. Stopping the search later will not restore those settings.
+If camera Wi-Fi is configured, **Cancel** at the confirmation keeps it intact. **Clear and search** removes the camera's Wi-Fi address and login immediately. Canceling the search later may reconnect the previous Bluetooth camera, but it won't restore its Wi-Fi settings.
 
 - Tap the shutter for a photo. Hold for continuous shooting when the camera's drive mode allows it. **AF** sends a half press.
 - Tap **Photo** to choose Video, Timer or Lapse. Check the camera's movie mode and remote-control setting before recording. Verify the REC indicator whenever the watch asks.

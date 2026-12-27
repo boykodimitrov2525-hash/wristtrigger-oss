@@ -21,12 +21,12 @@ capture and swipe between all three pages. Check the page dots and the
 Viewfinder action. Return to Settings, rotate the Digital Crown to reach the
 lower rows, turn Sideways off and navigate back to Photo.
 
-The GitHub Actions run for `7621227` passed the package and independent consumer
-checks, external icon generation, unsigned Release simulator build and embedded
-widget checks on Xcode 16.4 with Swift 6.1.2. Repeat CI for every candidate.
-The simulator
-cannot validate camera commands, radio behavior, live images, complication
-launches on hardware or compatibility with watchOS 10.
+[GitHub Actions for `adfc23f`](https://github.com/boykodimitrov2525-hash/wristtrigger-oss/actions/runs/52038794698)
+passed the package and independent consumer checks, external icon generation,
+unsigned Release simulator build and embedded widget checks. The runner used
+Xcode 16.4 (16F6), Swift 6.1.2 and the watchOS 11.5 simulator SDK. Repeat CI
+for every candidate. The simulator cannot validate camera commands, radio
+behavior, live images, complication launches on hardware or watchOS 10 compatibility.
 
 ## Source review
 

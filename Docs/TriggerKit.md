@@ -80,7 +80,7 @@ Check the result of `remote.pairNewCamera()` before showing a search screen.
 | `.bluetoothUnavailable` | Keep the current Wi-Fi connection. Check Bluetooth power and permissions before retrying. |
 | `.confirmWiFiRemoval` | Ask before removing the current Wi-Fi address and login. Only after confirmation, call `remote.pairNewCamera(clearingWiFi: true)` and check its result again. |
 
-Clearing Wi-Fi takes effect at the start of the search. Canceling a search cannot restore it. `remote.forget()` removes both connections from the app. It cannot revoke an operation already accepted by the camera.
+Clearing Wi-Fi takes effect at the start of the search. Canceling a search may reconnect the previous Bluetooth camera. Its Wi-Fi settings stay cleared. `remote.forget()` removes both connections from the app. It cannot revoke an operation already accepted by the camera.
 
 Use `CameraRemote` for holds. When calling `CanonCCAPIClient.shutter(_:notAfter:)` directly, retain the original client until you send its release, even if the selected camera changes.
 
